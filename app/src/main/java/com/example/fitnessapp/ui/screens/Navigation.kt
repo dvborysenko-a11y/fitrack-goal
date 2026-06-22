@@ -17,13 +17,6 @@ sealed class Screen(val route: String, val title: String, @DrawableRes val iconR
 }
 
 @Composable
-fun MainScreen() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Головний екран (інформаційна панель)", style = MaterialTheme.typography.titleLarge)
-    }
-}
-
-@Composable
 fun HistoryScreen() {
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Text("Екран статистики та історії", style = MaterialTheme.typography.titleLarge)

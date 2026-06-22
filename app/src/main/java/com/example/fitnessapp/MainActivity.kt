@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            FitnessappTheme {
+            FitnessappTheme() {
                 val navController = rememberNavController()
                 val items = listOf(Screen.Main, Screen.History, Screen.Settings)
 
