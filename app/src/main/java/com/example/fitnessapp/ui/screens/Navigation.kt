@@ -15,17 +15,3 @@ sealed class Screen(val route: String, val title: String, @DrawableRes val iconR
     data object History : Screen("history", "Прогрес", R.drawable.progress)
     data object Settings : Screen("settings", "Налаштування", R.drawable.settings)
 }
-
-@Composable
-fun HistoryScreen() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Екран статистики та історії", style = MaterialTheme.typography.titleLarge)
-    }
-}
-
-@Composable
-fun SettingsScreen() {
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text("Екран налаштувань", style = MaterialTheme.typography.titleLarge)
-    }
-}
