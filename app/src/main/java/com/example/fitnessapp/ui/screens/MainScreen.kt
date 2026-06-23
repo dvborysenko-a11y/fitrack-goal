@@ -31,14 +31,23 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.material3.SheetValue
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
+import com.example.fitnessapp.data.UserDataStore
+import kotlinx.coroutines.launch
 
 @Composable
 fun MainScreen() {
+    val context = LocalContext.current
+    val userDataStore = remember { UserDataStore(context) }
+    val coroutineScope = rememberCoroutineScope()
+
     var showBottomSheet by remember { mutableStateOf(false) }
 
     val currentSteps = 1509
-    val targetSteps = 10000
+    val targetSteps by userDataStore.stepGoalFlow.collectAsState(initial = 10000)
     val progress = currentSteps.toFloat() / targetSteps.toFloat()
 
     val formatter = remember { DateTimeFormatter.ofPattern("dd.MM.yyyy") }
@@ -56,7 +65,12 @@ fun MainScreen() {
     if (showBottomSheet) {
         GoalBottomSheet(
             onDismiss = { showBottomSheet = false },
-            currentGoal = targetSteps
+            currentGoal = targetSteps,
+            onSaveGoal = { newGoal ->
+                coroutineScope.launch {
+                    userDataStore.saveStepGoal(newGoal)
+                }
+            }
         )
     }
 
@@ -196,7 +210,8 @@ fun MainScreenPreview() {
 @Composable
 fun GoalBottomSheet(
     onDismiss: () -> Unit,
-    currentGoal: Int
+    currentGoal: Int,
+    onSaveGoal: (Int) -> Unit
 ) {
     var textValue by remember { mutableStateOf("") }
     var isOnlyForToday by remember { mutableStateOf(true) }
@@ -287,7 +302,11 @@ fun GoalBottomSheet(
             onTextChange = { textValue = it },
             isOnlyForToday = isOnlyForToday,
             onOnlyForTodayChange = { isOnlyForToday = it },
-            onSaveClick = { onDismiss() },
+            onSaveClick = {
+                val newGoal = textValue.toIntOrNull() ?: currentGoal
+                onSaveGoal(newGoal)
+                onDismiss()
+            },
             onCancelClick = {
                 if (isChanged) showExitDialog = true else onDismiss()
             },

@@ -19,16 +19,27 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import com.example.fitnessapp.R
+import com.example.fitnessapp.data.UserDataStore
 import com.example.fitnessapp.ui.theme.FitnessappTheme
+import kotlinx.coroutines.launch
 
 @Composable
 fun SettingsScreen() {
-    var height by remember { mutableStateOf("") }
-    var weight by remember { mutableStateOf("") }
-    var age by remember { mutableStateOf("") }
+    val context = LocalContext.current
+    val userDataStore = remember { UserDataStore(context) }
+    val coroutineScope = rememberCoroutineScope()
+
+    val savedHeight by userDataStore.heightFlow.collectAsState(initial = "")
+    val savedWeight by userDataStore.weightFlow.collectAsState(initial = "")
+    val savedAge by userDataStore.ageFlow.collectAsState(initial = "")
+
+    var height by remember(savedHeight) { mutableStateOf(savedHeight) }
+    var weight by remember(savedWeight) { mutableStateOf(savedWeight) }
+    var age by remember(savedAge) { mutableStateOf(savedAge) }
 
     var showResetDialog by remember { mutableStateOf(false) }
 
@@ -59,6 +70,9 @@ fun SettingsScreen() {
             confirmButton = {
                 TextButton(
                     onClick = {
+                        coroutineScope.launch {
+                            userDataStore.clearAllData()
+                        }
                         showResetDialog = false
                     },
                     colors = ButtonDefaults.textButtonColors(
@@ -138,7 +152,11 @@ fun SettingsScreen() {
                 Spacer(modifier = Modifier.height(24.dp))
 
                 Button(
-                    onClick = { },
+                    onClick = {
+                        coroutineScope.launch {
+                            userDataStore.savePhysicalParams(height, weight, age)
+                        }
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(56.dp),
